@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h3>Historique de mes Exécutions</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Requête ID</th>
+                    <th>Flux ID</th>
+                    <th>Statut</th>
+                    <th>Code HTTP</th>
+                    <th>Débutée le</th>
+                    <th>Terminée le</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in requests %}
+                <tr>
+                    <td><code>#{{ r.id }}</code></td>
+                    <td>Flux {{ r.flow_id }}</td>
+                    <td>
+                        <span class="badge {% if r.status == 'SUCCESS' %}badge-success{% elif r.status == 'FAILED' %}badge-danger{% else %}badge-warning{% endif %}">
+                            {{ r.status }}
+                        </span>
+                    </td>
+                    <td><code>{{ r.http_status_code or '-' }}</code></td>
+                    <td>{{ r.started_at or r.created_at }}</td>
+                    <td>{{ r.finished_at or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" style="text-align: center;">Aucune exécution enregistrée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

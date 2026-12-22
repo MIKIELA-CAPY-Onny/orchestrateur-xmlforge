@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 2rem;">
+    <h3>Configuration des Politiques par Service</h3>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Sélectionnez un microservice pour appliquer les règles de Load Balancing et de Retry.</p>
+
+    <div class="form-group">
+        <label class="form-label">Microservice Cible</label>
+        <select class="form-control" id="policy-service-select" onchange="loadServicePolicies()">
+            <option value="">-- Choisir un service --</option>
+            {% for s in services %}
+            <option value="{{ s.id }}">{{ s.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div id="policy-details" style="display: none; margin-top: 1.5rem;">
+        <div class="grid-cards">
+            <div class="card">
+                <h4>Load Balancing</h4>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <select class="form-control" id="lb-policy-type">
+                        <option value="ROUND_ROBIN">ROUND_ROBIN</option>
+                        <option value="WEIGHTED">WEIGHTED</option>
+                        <option value="RANDOM">RANDOM</option>
+                        <option value="FAILOVER">FAILOVER</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="saveLbPolicy()">Appliquer LB</button>
+            </div>
+
+            <div class="card">
+                <h4>Politique de Réessai (Retry)</h4>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label class="form-label">Max Tentatives</label>
+                    <input class="form-control" type="number" id="retry-attempts" value="3" min="1" max="10">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Délai initial (ms)</label>
+                    <input class="form-control" type="number" id="retry-delay" value="1000" min="100">
+                </div>
+                <button class="btn btn-primary" onclick="saveRetryPolicy()">Appliquer Retry</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadServicePolicies() {
+    const svcId = document.getElementById('policy-service-select').value;
+    if (!svcId) {
+        document.getElementById('policy-details').style.display = 'none';
+        return;
+    }
+    const data = await apiCall(`/v1/policies/services/${svcId}`);
+    document.getElementById('policy-details').style.display = 'block';
+    if (data.load_balancing) {
+        document.getElementById('lb-policy-type').value = data.load_balancing.policy_type;
+    }
+    if (data.retry_policy) {
+        document.getElementById('retry-attempts').value = data.retry_policy.max_attempts;
+        document.getElementById('retry-delay').value = data.retry_policy.delay_ms;
+    }
+}
+
+async function saveLbPolicy() {
+    const svcId = document.getElementById('policy-service-select').value;
+    const policyType = document.getElementById('lb-policy-type').value;
+    await apiCall('/v1/policies/load-balancing', 'POST', {
+        microservice_id: parseInt(svcId),
+        policy_type: policyType,
+        is_active: true
+    });
+    alert('Politique de Load Balancing mise à jour.');
+}
+
+async function saveRetryPolicy() {
+    const svcId = document.getElementById('policy-service-select').value;
+    await apiCall('/v1/policies/retry', 'POST', {
+        microservice_id: parseInt(svcId),
+        max_attempts: parseInt(document.getElementById('retry-attempts').value),
+        delay_ms: parseInt(document.getElementById('retry-delay').value),
+        backoff_factor: 1.5,
+        is_active: true
+    });
+    alert('Politique de Retry mise à jour.');
+}
+</script>
+{% endblock %}

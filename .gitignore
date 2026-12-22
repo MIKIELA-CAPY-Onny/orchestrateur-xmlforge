@@ -1,0 +1,50 @@
+# Secrets et environnement
+.env
+.env.local
+.env.*.local
+
+# Environnements virtuels Python
+.venv/
+venv/
+env/
+ENV/
+
+# Caches Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Outils qualite et tests
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+.pyre/
+
+# Build et distribution
+build/
+dist/
+*.egg-info/
+*.egg
+
+# IDE et OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs applicatifs
+*.log
+logs/
+
+# Fichiers temporaires XMLForge et exports locaux
+*.tmp
+*.bak
+exports/
+# Scripts de diagnostic locaux (contiennent des identifiants de test)
+scripts/_*.py
+scripts/qa_login_flow.mjs

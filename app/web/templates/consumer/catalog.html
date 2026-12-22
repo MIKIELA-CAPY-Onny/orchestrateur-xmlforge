@@ -1,0 +1,103 @@
+{% extends "base.html" %} {% block content %}
+<h3 style="margin-bottom: 1.5rem">Catalogue des Flux d'Orchestration</h3>
+
+{% if flows %}
+<div
+  class="grid-cards"
+  style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr))"
+>
+  {% for flow in flows %}
+  <div class="card">
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      "
+    >
+      <h4>{{ flow.name }}</h4>
+      <span class="badge badge-success">ACTIF</span>
+    </div>
+    <p
+      style="
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        margin: 0.75rem 0;
+      "
+    >
+      {{ flow.description or "Aucune description fournie." }}
+    </p>
+    <div
+      style="
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-bottom: 1.25rem;
+      "
+    >
+      Code : <code>{{ flow.name }}</code> | Timeout : {{ flow.timeout_ms }}ms
+    </div>
+    <a
+      href="/consumer/execute?flow={{ flow.name }}"
+      class="btn btn-primary"
+      style="width: 100%; justify-content: center"
+    >
+      <svg class="icon" viewBox="0 0 24 24">
+        <polygon points="5 3 19 12 5 21 5 3" />
+      </svg>
+      <span>Exécuter ce flux</span>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 3rem">
+  <p style="color: var(--text-secondary)">
+    Aucun flux d'orchestration actif n'est disponible pour le moment.
+  </p>
+  <p style="color: var(--text-muted); font-size: 0.875rem">
+    Contactez un administrateur ou un fournisseur de services pour en créer.
+  </p>
+</div>
+{% endif %}
+
+<h3 style="margin: 2rem 0 1.5rem">Services disponibles</h3>
+
+{% if services %}
+<div
+  class="grid-cards"
+  style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr))"
+>
+  {% for service in services %}
+  <div class="card">
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      "
+    >
+      <h4>{{ service.name }}</h4>
+      <span class="badge badge-info">{{ service.service_type }}</span>
+    </div>
+    <p
+      style="
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        margin: 0.75rem 0;
+      "
+    >
+      {{ service.description or "Aucune description fournie." }}
+    </p>
+    <div style="font-size: 0.75rem; color: var(--text-muted)">
+      <code>{{ service.base_url }}</code>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card" style="text-align: center; padding: 2rem">
+    <p style="color: var(--text-secondary)">
+      Aucun service actif enregistré pour le moment.
+    </p>
+  </div>
+  {% endif %} {% endblock %}
+</div>

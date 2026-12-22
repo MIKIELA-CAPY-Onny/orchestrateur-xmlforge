@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 2rem;">
+    <h3>Déclarer une Instance Réseau</h3>
+    <form id="form-create-instance" style="margin-top: 1.5rem;">
+        <div class="form-group">
+            <label class="form-label">Microservice</label>
+            <select class="form-control" id="inst-svc-id">
+                {% for s in services %}
+                <option value="{{ s.id }}">{{ s.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label class="form-label">Hôte (IP/Host)</label>
+                <input class="form-control" type="text" id="inst-host" value="127.0.0.1" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Port</label>
+                <input class="form-control" type="number" id="inst-port" value="8080" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Poids (Weight)</label>
+                <input class="form-control" type="number" id="inst-weight" value="1" min="1" max="100">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Ajouter l'Instance</button>
+    </form>
+</div>
+
+<script>
+document.getElementById('form-create-instance').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const svcId = document.getElementById('inst-svc-id').value;
+    try {
+        await apiCall(`/v1/registry/services/${svcId}/instances`, 'POST', {
+            microservice_id: parseInt(svcId),
+            instance_code: `inst-${Date.now().toString().slice(-4)}`,
+            host: document.getElementById('inst-host').value,
+            port: parseInt(document.getElementById('inst-port').value),
+            weight: parseInt(document.getElementById('inst-weight').value),
+            status: 'UP'
+        });
+        alert('Instance ajoutée avec succès.');
+    } catch (err) {
+        alert(err.message);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+services:
+  orchestrateur:
+    build: .
+    container_name: orchestrateur-xmlforge
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - XMLFORGE_TCP_HOST=host.docker.internal
+      - MS_USERS_URL=http://ms-users:8081
+      - MS_CATALOG_URL=http://ms-catalog:8082
+      - MS_PAY_URL=http://ms-pay:8083
+    volumes:
+      - ./xml/collections:/app/xml/collections
+      - ./xml/xquery:/app/xml/xquery:ro
+    depends_on:
+      - ms-users
+      - ms-catalog
+      - ms-pay
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - orch-net
+    restart: unless-stopped
+
+  ms-users:
+    build: ./mock_microservices/ms_users
+    container_name: ms-users
+    ports:
+      - "8081:8081"
+    networks:
+      - orch-net
+    restart: unless-stopped
+
+  ms-catalog:
+    build: ./mock_microservices/ms_catalog
+    container_name: ms-catalog
+    ports:
+      - "8082:8082"
+    networks:
+      - orch-net
+    restart: unless-stopped
+
+  ms-pay:
+    build: ./mock_microservices/ms_pay
+    container_name: ms-pay
+    ports:
+      - "8083:8083"
+    networks:
+      - orch-net
+    restart: unless-stopped
+
+networks:
+  orch-net:
+    driver: bridge

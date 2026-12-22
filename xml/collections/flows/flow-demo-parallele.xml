@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<flows>
+    <flow name="Demo Traitement Parallele" protocol="REST" active="true">
+        <description>Verification utilisateur, puis reservation et notification en parallele</description>
+        <steps>
+            <step order="1"
+                  service="svc-users"
+                  operation="verifyUser"
+                  mode="SEQUENTIAL"
+                  dependsOn=""
+                  timeoutMs="15000"
+                  active="true"/>
+            <step order="2"
+                  service="svc-catalog"
+                  operation="reserveItem"
+                  mode="PARALLEL"
+                  dependsOn="1"
+                  timeoutMs="15000"
+                  active="true"/>
+            <step order="3"
+                  service="svc-users"
+                  operation="notifyUser"
+                  mode="PARALLEL"
+                  dependsOn="1"
+                  timeoutMs="15000"
+                  active="true"/>
+        </steps>
+    </flow>
+</flows>

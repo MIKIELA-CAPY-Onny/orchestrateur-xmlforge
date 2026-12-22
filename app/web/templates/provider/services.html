@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <h3>Registre de mes Microservices</h3>
+    <button class="btn btn-primary" onclick="openModal('modal-add-service')">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Enregistrer un Microservice</span>
+    </button>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Nom affiché</th>
+                <th>Protocole</th>
+                <th>URL de Base</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in services %}
+            <tr>
+                <td><code>{{ s.name }}</code></td>
+                <td>{{ s.name }}</td>
+                <td><span class="badge {% if s.service_type == 'SOAP' %}badge-warning{% else %}badge-info{% endif %}">{{ s.service_type }}</span></td>
+                <td><code>{{ s.base_url }}</code></td>
+                <td><span class="badge badge-success">{{ s.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="text-align: center;">Aucun microservice enregistré.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal Ajout Service -->
+<div class="modal" id="modal-add-service">
+    <div class="modal-content">
+        <h3 style="margin-bottom: 1rem;">Nouveau Microservice</h3>
+        <form id="form-create-service">
+            <div class="form-group">
+                <label class="form-label">Code unique (ex: svc-orders)</label>
+                <input class="form-control" type="text" id="svc-name" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nom d'affichage</label>
+                <input class="form-control" type="text" id="svc-display-name" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Protocole</label>
+                <select class="form-control" id="svc-type">
+                    <option value="REST">REST (HTTP/JSON)</option>
+                    <option value="SOAP">SOAP (WSDL/XML)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">URL Racine</label>
+                <input class="form-control" type="url" id="svc-url" placeholder="http://127.0.0.1:8080" required>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.5rem;">
+                <button type="button" class="btn modal-close" onclick="closeModal('modal-add-service')">Annuler</button>
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('form-create-service').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+        await apiCall('/v1/registry/services', 'POST', {
+            provider_id: 1,
+            name: document.getElementById('svc-name').value,
+            display_name: document.getElementById('svc-display-name').value,
+            service_type: document.getElementById('svc-type').value,
+            base_url: document.getElementById('svc-url').value,
+            version: '1.0.0',
+            status: 'ACTIVE'
+        });
+        window.location.reload();
+    } catch (err) {
+        alert(err.message);
+    }
+});
+</script>
+{% endblock %}

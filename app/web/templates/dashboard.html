@@ -1,0 +1,406 @@
+{% extends "base.html" %} {% block content %}
+<!-- ==================== Cartes de statistiques (valeurs reelles uniquement) ==================== -->
+<div class="grid-cards">
+  <div class="card">
+    <div class="card-title">Microservices enregistrés</div>
+    <div class="card-value">{{ stats.total_services }}</div>
+    <div class="card-hint">Registre XMLForge</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Instances actives</div>
+    <div class="card-value">
+      {{ stats.instances_up }} / {{ stats.total_instances }}
+    </div>
+    <div class="card-hint">Instances réseau à l'état UP</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Flux d'orchestration</div>
+    <div class="card-value">{{ stats.total_flows }}</div>
+    <div class="card-hint">Scénarios déclarés</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Taux de succès</div>
+    <div class="card-value">
+      {{ stats.success_rate_pct if stats.success_rate_pct is defined else 0 }}%
+    </div>
+    <div class="card-hint">Exécutions consommateur</div>
+  </div>
+</div>
+
+<!-- ==================== Topologie du cluster (schema statique, pilote par les donnees reelles) ==================== -->
+<div class="card">
+  <h3 style="margin-bottom: 0.25rem">Topologie du cluster</h3>
+  <p class="muted" style="font-size: 0.82rem; margin-bottom: 1rem">
+    Architecture réelle de la plateforme. Les flux d'exécution traversent la
+    passerelle, le moteur d'orchestration puis les services fournisseurs.
+  </p>
+  <svg
+    viewBox="0 0 720 240"
+    style="width: 100%; height: auto; display: block"
+    xmlns="http://www.w3.org/2000/svg"
+    role="img"
+    aria-label="Schéma de topologie du cluster"
+  >
+    <!-- Liaisons -->
+    <path class="topo-cable" d="M148 70 C 210 70, 220 108, 288 112" />
+    <path class="topo-cable" d="M148 170 C 210 170, 220 128, 288 122" />
+    <path class="topo-cable" d="M420 96 C 490 96, 500 78, 566 76" />
+    <path class="topo-cable" d="M420 138 C 490 138, 500 156, 566 158" />
+    <path class="topo-cable" d="M420 117 C 470 117, 500 117, 566 117" />
+
+    <!-- Consommateurs -->
+    <g>
+      <rect
+        x="12"
+        y="88"
+        width="136"
+        height="58"
+        rx="10"
+        fill="#0e1420"
+        stroke="#1c2637"
+      />
+      <circle
+        cx="36"
+        cy="117"
+        r="9"
+        fill="none"
+        stroke="#22d3ee"
+        stroke-width="1.5"
+      />
+      <path
+        d="M32 117 l3 3 l5.5 -5.5"
+        stroke="#22d3ee"
+        stroke-width="1.5"
+        fill="none"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <text
+        x="54"
+        y="113"
+        fill="#e6edf6"
+        font-size="12"
+        font-weight="600"
+        font-family="Segoe UI, sans-serif"
+      >
+        Consommateurs
+      </text>
+      <text
+        x="54"
+        y="127"
+        fill="#5c6b80"
+        font-size="9.5"
+        font-family="Segoe UI, sans-serif"
+      >
+        Requêtes orchestrées
+      </text>
+    </g>
+
+    <!-- SOAP Bridge -->
+    <g>
+      <rect
+        x="12"
+        y="24"
+        width="136"
+        height="40"
+        rx="9"
+        fill="#0e1420"
+        stroke="#1c2637"
+      />
+      <text
+        x="26"
+        y="42"
+        fill="#e6edf6"
+        font-size="11"
+        font-weight="600"
+        font-family="Segoe UI, sans-serif"
+      >
+        SOAP Bridge
+      </text>
+      <text
+        x="26"
+        y="55"
+        fill="#34d399"
+        font-size="9"
+        font-family="Segoe UI, sans-serif"
+      >
+        Adaptateur SOAP
+      </text>
+    </g>
+
+    <!-- REST Gateway -->
+    <g>
+      <rect
+        x="12"
+        y="150"
+        width="136"
+        height="40"
+        rx="9"
+        fill="#0e1420"
+        stroke="#1c2637"
+      />
+      <text
+        x="26"
+        y="168"
+        fill="#e6edf6"
+        font-size="11"
+        font-weight="600"
+        font-family="Segoe UI, sans-serif"
+      >
+        REST Gateway
+      </text>
+      <text
+        x="26"
+        y="181"
+        fill="#2dd4bf"
+        font-size="9"
+        font-family="Segoe UI, sans-serif"
+      >
+        Adaptateur REST
+      </text>
+    </g>
+
+    <!-- Moteur d'orchestration et agrégateur -->
+    <g>
+      <rect
+        x="288"
+        y="78"
+        width="132"
+        height="76"
+        rx="10"
+        fill="#0d1420"
+        stroke="#22d3ee"
+        stroke-opacity="0.45"
+      />
+      <circle
+        cx="310"
+        cy="104"
+        r="9"
+        fill="none"
+        stroke="#22d3ee"
+        stroke-width="1.5"
+      />
+      <circle cx="310" cy="104" r="3" fill="#22d3ee" opacity="0.85" />
+      <text
+        x="328"
+        y="101"
+        fill="#e6edf6"
+        font-size="11.5"
+        font-weight="600"
+        font-family="Segoe UI, sans-serif"
+      >
+        Moteur
+      </text>
+      <text
+        x="328"
+        y="114"
+        fill="#e6edf6"
+        font-size="11.5"
+        font-weight="600"
+        font-family="Segoe UI, sans-serif"
+      >
+        d'Orchestration
+      </text>
+      <text
+        x="304"
+        y="140"
+        fill="#5c6b80"
+        font-size="9"
+        font-family="Segoe UI, sans-serif"
+      >
+        Agrégateur - Routage - Retry
+      </text>
+    </g>
+
+    <!-- Services fournisseurs -->
+    <g>
+      <rect
+        x="566"
+        y="52"
+        width="142"
+        height="40"
+        rx="9"
+        fill="#0e1420"
+        stroke="#1c2637"
+      />
+      <text
+        x="580"
+        y="70"
+        fill="#e6edf6"
+        font-size="11"
+        font-weight="600"
+        font-family="Segoe UI, sans-serif"
+      >
+        Users - 8081
+      </text>
+      <text
+        x="580"
+        y="83"
+        fill="#5c6b80"
+        font-size="9"
+        font-family="Segoe UI, sans-serif"
+      >
+        Répliques : 8081-n
+      </text>
+    </g>
+    <g>
+      <rect
+        x="566"
+        y="97"
+        width="142"
+        height="40"
+        rx="9"
+        fill="#0e1420"
+        stroke="#1c2637"
+      />
+      <text
+        x="580"
+        y="115"
+        fill="#e6edf6"
+        font-size="11"
+        font-weight="600"
+        font-family="Segoe UI, sans-serif"
+      >
+        Catalog - 8082
+      </text>
+      <text
+        x="580"
+        y="128"
+        fill="#5c6b80"
+        font-size="9"
+        font-family="Segoe UI, sans-serif"
+      >
+        Stock et réservation
+      </text>
+    </g>
+    <g>
+      <rect
+        x="566"
+        y="142"
+        width="142"
+        height="40"
+        rx="9"
+        fill="#0e1420"
+        stroke="#1c2637"
+      />
+      <text
+        x="580"
+        y="160"
+        fill="#e6edf6"
+        font-size="11"
+        font-weight="600"
+        font-family="Segoe UI, sans-serif"
+      >
+        Pay - 8083
+      </text>
+      <text
+        x="580"
+        y="173"
+        fill="#5c6b80"
+        font-size="9"
+        font-family="Segoe UI, sans-serif"
+      >
+        Passerelle SOAP
+      </text>
+    </g>
+
+    <!-- XMLFORGE -->
+    <g>
+      <rect
+        x="288"
+        y="186"
+        width="132"
+        height="40"
+        rx="9"
+        fill="#0e1420"
+        stroke="#34d399"
+        stroke-opacity="0.4"
+      />
+      <circle
+        cx="306"
+        cy="206"
+        r="8"
+        fill="none"
+        stroke="#34d399"
+        stroke-width="1.5"
+      />
+      <path
+        d="M302.5 206 l2.5 2.5 l5 -5"
+        stroke="#34d399"
+        stroke-width="1.5"
+        fill="none"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <text
+        x="322"
+        y="203"
+        fill="#e6edf6"
+        font-size="11"
+        font-weight="600"
+        font-family="Segoe UI, sans-serif"
+      >
+        XMLFORGE
+      </text>
+      <text
+        x="322"
+        y="216"
+        fill="#5c6b80"
+        font-size="9"
+        font-family="Segoe UI, sans-serif"
+      >
+        TCP 3307 - Persistance
+      </text>
+    </g>
+  </svg>
+</div>
+
+<!-- ==================== Dernières exécutions (donnees reelles, etat vide neutre) ==================== -->
+<div class="card">
+  <div class="table-wrapper" style="padding: 1.05rem 1.15rem 0.4rem">
+    <h3>Dernières exécutions</h3>
+    <p class="muted" style="font-size: 0.82rem">
+      Les dix requêtes consommateur les plus récentes.
+    </p>
+  </div>
+  <div
+    class="table-container"
+    style="border: none; border-radius: 0 0 12px 12px; background: transparent"
+  >
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Consommateur</th>
+          <th>Flux</th>
+          <th>Statut</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in recent_executions %}
+        <tr>
+          <td>#{{ req.id }}</td>
+          <td>
+            Consommateur {{ req.consumer_id if req.consumer_id else '--' }}
+          </td>
+          <td>Flux #{{ req.flow_id if req.flow_id else '--' }}</td>
+          <td>
+            <span
+              class="badge {% if req.status == 'SUCCESS' %}badge-success{% elif req.status == 'FAILED' %}badge-danger{% else %}badge-warning{% endif %}"
+            >
+              {{ req.status or 'INCONNU' }}
+            </span>
+          </td>
+          <td>{{ req.created_at or req.started_at or '--' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="empty-state">Aucune exécution enregistrée.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

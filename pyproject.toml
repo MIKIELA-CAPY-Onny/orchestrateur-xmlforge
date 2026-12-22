@@ -1,0 +1,65 @@
+[project]
+name = "orchestrateur-xmlforge"
+version = "1.0.0"
+description = "Orchestrateur de microservices SOAP/REST adosse a XMLForge via TCP/IP port 3307"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Equipe Orchestrateur XMLForge" }]
+keywords = ["fastapi", "xmlforge", "orchestration", "soap", "rest", "microservices"]
+dependencies = [
+    "fastapi>=0.115,<0.117",
+    "uvicorn[standard]>=0.34,<0.35",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.7,<3",
+    "python-multipart>=0.0.20",
+    "Jinja2>=3.1,<4",
+    "httpx>=0.28,<0.29",
+    "lxml>=5.3,<6",
+    "bcrypt>=4.2,<5",
+    "itsdangerous>=2.2,<3",
+    "python-dotenv>=1.0,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9",
+    "pytest-asyncio>=0.25,<0.26",
+    "respx>=0.22,<0.23",
+    "ruff>=0.8",
+    "black>=24.0",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["app", "scripts", "tests", "mock_microservices"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "A", "C4"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --strict-markers"
+asyncio_mode = "auto"
+markers = [
+    "integration: tests necessitant XMLForge TCP sur 3307",
+    "unit: tests unitaires sans reseau",
+]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]

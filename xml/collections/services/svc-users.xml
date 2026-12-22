@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<services>
+    <service name="svc-users"
+             version="1.0.0"
+             protocol="REST"
+             status="ACTIVE"
+             category="Authentification">
+        <description>Service utilisateurs mock : verification et profil</description>
+        <provider company="Demo Provider SARL" contact="provider.demo@orchestrateur.local"/>
+        <baseUrl>http://127.0.0.1:8081</baseUrl>
+        <instances>
+            <instance name="users-01"
+                      host="127.0.0.1"
+                      port="8081"
+                      protocol="HTTP"
+                      status="UP"
+                      weight="1"
+                      active="true"/>
+        </instances>
+        <endpoints>
+            <endpoint path="/health" method="GET" description="Sonde de sante"/>
+            <endpoint path="/api/users/verify" method="POST" description="Verification utilisateur"/>
+        </endpoints>
+        <policies>
+            <loadBalancing type="ROUND_ROBIN" description="Distribution sequentielle demo" active="true"/>
+            <retry maxAttempts="3" delayMs="1000" backoffFactor="1.5" active="true"/>
+        </policies>
+    </service>
+</services>

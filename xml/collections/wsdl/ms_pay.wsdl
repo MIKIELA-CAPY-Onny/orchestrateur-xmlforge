@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="PayService"
+                  xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                  xmlns:tns="http://orchestrateur.local/pay"
+                  targetNamespace="http://orchestrateur.local/pay">
+
+    <wsdl:types>
+        <xsd:schema elementFormDefault="qualified"
+                    targetNamespace="http://orchestrateur.local/pay">
+            <xsd:element name="processPaymentRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="userId" type="xsd:int"/>
+                        <xsd:element name="orderId" type="xsd:string"/>
+                        <xsd:element name="amount" type="xsd:decimal"/>
+                        <xsd:element name="currency" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+            <xsd:element name="processPaymentResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="transactionId" type="xsd:string"/>
+                        <xsd:element name="status" type="xsd:string"/>
+                        <xsd:element name="processedAt" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+            <xsd:element name="paymentFault">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="errorCode" type="xsd:string"/>
+                        <xsd:element name="errorMessage" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+        </xsd:schema>
+    </wsdl:types>
+
+    <wsdl:message name="processPaymentRequestMessage">
+        <wsdl:part name="parameters" element="tns:processPaymentRequest"/>
+    </wsdl:message>
+    <wsdl:message name="processPaymentResponseMessage">
+        <wsdl:part name="parameters" element="tns:processPaymentResponse"/>
+    </wsdl:message>
+    <wsdl:message name="processPaymentFaultMessage">
+        <wsdl:part name="fault" element="tns:paymentFault"/>
+    </wsdl:message>
+
+    <wsdl:portType name="PayPortType">
+        <wsdl:operation name="processPayment">
+            <wsdl:input message="tns:processPaymentRequestMessage"/>
+            <wsdl:output message="tns:processPaymentResponseMessage"/>
+            <wsdl:fault name="paymentFault" message="tns:processPaymentFaultMessage"/>
+        </wsdl:operation>
+    </wsdl:portType>
+
+    <wsdl:binding name="PaySoapBinding" type="tns:PayPortType">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <wsdl:operation name="processPayment">
+            <soap:operation soapAction="http://orchestrateur.local/pay/processPayment"/>
+            <wsdl:input>
+                <soap:body use="literal"/>
+            </wsdl:input>
+            <wsdl:output>
+                <soap:body use="literal"/>
+            </wsdl:output>
+            <wsdl:fault name="paymentFault">
+                <soap:fault name="paymentFault" use="literal"/>
+            </wsdl:fault>
+        </wsdl:operation>
+    </wsdl:binding>
+
+    <wsdl:service name="PayService">
+        <wsdl:port name="PayPort" binding="tns:PaySoapBinding">
+            <soap:address location="http://127.0.0.1:8083/soap"/>
+        </wsdl:port>
+    </wsdl:service>
+</wsdl:definitions>

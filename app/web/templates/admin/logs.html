@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 2rem;">
+    <h3>Traces d'Audit de Sécurité</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Action</th>
+                    <th>Utilisateur</th>
+                    <th>Ressource</th>
+                    <th>Détails</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in audit_logs %}
+                <tr>
+                    <td>{{ a.created_at }}</td>
+                    <td><span class="badge badge-info">{{ a.action }}</span></td>
+                    <td>{{ a.user_id or '-' }}</td>
+                    <td>{{ a.entity_type or '-' }} #{{ a.entity_id or '-' }}</td>
+                    <td>{{ a.details }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="text-align: center;">Aucun événement d'audit.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Journaux d'Erreurs</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Code Erreur</th>
+                    <th>Message</th>
+                    <th>Requête ID</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for err in error_logs %}
+                <tr>
+                    <td>{{ err.created_at }}</td>
+                    <td><span class="badge badge-danger">{{ err.error_code }}</span></td>
+                    <td>{{ err.error_message }}</td>
+                    <td>#{{ err.request_id or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" style="text-align: center;">Aucune erreur enregistrée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

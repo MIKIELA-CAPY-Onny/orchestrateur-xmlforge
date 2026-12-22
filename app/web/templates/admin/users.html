@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <h3>Comptes Utilisateurs</h3>
+    <button class="btn btn-primary" onclick="openModal('modal-add-user')">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Nouvel Utilisateur</span>
+    </button>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom d'utilisateur</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Statut</th>
+                <th>Dernière Connexion</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>#{{ u.id }}</td>
+                <td>{{ u.username }}</td>
+                <td>{{ u.email }}</td>
+                <td><span class="badge badge-info">{{ u.role_name }}</span></td>
+                <td>
+                    <span class="badge {% if u.is_active %}badge-success{% else %}badge-danger{% endif %}">
+                        {{ "ACTIF" if u.is_active else "INACTIF" }}
+                    </span>
+                </td>
+                <td>{{ u.last_login or "-" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal Création Utilisateur -->
+<div class="modal" id="modal-add-user">
+    <div class="modal-content">
+        <h3 style="margin-bottom: 1rem;">Ajouter un Utilisateur</h3>
+        <form id="form-create-user">
+            <div class="form-group">
+                <label class="form-label">Nom d'utilisateur</label>
+                <input class="form-control" type="text" id="new-username" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Adresse Email</label>
+                <input class="form-control" type="email" id="new-email" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mot de passe</label>
+                <input class="form-control" type="password" id="new-password" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Rôle</label>
+                <select class="form-control" id="new-role">
+                    {% for r in roles %}
+                    <option value="{{ r.id }}">{{ r.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.5rem;">
+                <button type="button" class="btn modal-close" onclick="closeModal('modal-add-user')">Annuler</button>
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('form-create-user').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+        await apiCall('/v1/auth/users', 'POST', {
+            username: document.getElementById('new-username').value,
+            email: document.getElementById('new-email').value,
+            password: document.getElementById('new-password').value,
+            role_id: parseInt(document.getElementById('new-role').value)
+        });
+        window.location.reload();
+    } catch (err) {
+        alert(err.message);
+    }
+});
+</script>
+{% endblock %}

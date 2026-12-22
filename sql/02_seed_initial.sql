@@ -1,0 +1,11 @@
+INSERT INTO roles (name, description) VALUES ('ADMIN', 'Administrateur de la plateforme');
+INSERT INTO roles (name, description) VALUES ('PROVIDER', 'Fournisseur de microservices');
+INSERT INTO roles (name, description) VALUES ('CONSUMER', 'Consommateur de services');
+INSERT INTO roles (name, description) VALUES ('SUPERVISOR', 'Superviseur et auditeur');
+INSERT INTO service_categories (name, description) VALUES ('Authentification', 'Services identite et authentification');
+INSERT INTO service_categories (name, description) VALUES ('Paiement', 'Services de paiement');
+INSERT INTO service_categories (name, description) VALUES ('Notification', 'Services de notification');
+INSERT INTO service_categories (name, description) VALUES ('Catalogue', 'Gestion de catalogue');
+INSERT INTO service_categories (name, description) VALUES ('Logistique', 'Logistique et livraison');
+INSERT INTO service_categories (name, description) VALUES ('Stockage', 'Stockage de fichiers');
+INSERT INTO users (email, full_name, password_hash, role_id, is_active) VALUES ('admin@orchestrateur.local', 'Administrateur Plateforme', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 1, TRUE);
